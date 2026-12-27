@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>Aquarium</title>
-<meta name="claude:search" content="Aquarium, ein Fressen-und-Wachsen-Spiel im Stil von Feeding Frenzy. Man steuert einen kleinen Goldfisch mit Finger oder Maus, frisst Futter und kleinere Fische und flieht mit einem Boost vor grösseren. Buntes, gezeichnetes Aquarium mit Sand, Pflanzen, Korallen und Blasen.">
+<meta name="claude:search" content="Aquarium, ein Fressen-und-Wachsen-Spiel im Stil von Feeding Frenzy. Man steuert einen kleinen Goldfisch mit Joystick oder Maus, frisst Futter und kleinere Fische und flieht mit einem Boost vor grösseren. Buntes, gezeichnetes Aquarium mit Sand, Pflanzen, Korallen und Blasen.">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -32,11 +32,14 @@ canvas{display:block}
 #chain .ok{opacity:1}
 #chain .ok canvas{filter:none}
 
-#boost{position:absolute;left:calc(var(--l) + 8px);bottom:var(--b);width:116px;height:116px;border:0;border-radius:50%;padding:9px;
+#boost{position:absolute;right:calc(var(--r) + 8px);bottom:var(--b);width:116px;height:116px;border:0;border-radius:50%;padding:9px;
   background:conic-gradient(var(--sun) calc(var(--p,1)*360deg),#06324a99 0);touch-action:none;cursor:pointer;font:inherit}
 #boost span{display:grid;place-items:center;width:100%;height:100%;border-radius:50%;background:#0b5c80;color:#cfeef8;font-size:20px;font-weight:800}
 #boost.ready span{background:var(--coral);color:#fff}
 #boost:active{transform:scale(.94)}
+#stick{position:absolute;left:calc(var(--l) + 8px);bottom:var(--b);width:150px;height:150px;border-radius:50%;background:#06324a73;border:4px solid #ffffff8c;touch-action:none;cursor:grab}
+#stick::before{content:"";position:absolute;inset:-34px;border-radius:50%}
+#stick i{position:absolute;inset:0;margin:auto;width:46%;height:46%;border-radius:50%;background:var(--foam);box-shadow:0 4px 0 #06324a80;pointer-events:none}
 
 #banner{position:absolute;top:21%;left:0;right:0;text-align:center;pointer-events:none;opacity:0;text-shadow:0 3px 0 #06466a99}
 #banner b{display:block;font-size:60px;line-height:1.1;font-weight:800}
@@ -55,7 +58,7 @@ button:focus-visible{outline:4px solid #fff;outline-offset:3px}
 .turn{display:none}
 @media(orientation:portrait){.turn{display:block}}
 @media(max-width:760px),(max-height:480px){#chain span{display:none}#chain canvas{width:42px;height:26px}#chain{padding:5px 8px;gap:0}
-  #score{font-size:34px}#bar{width:120px}#boost{width:92px;height:92px}#boost span{font-size:16px}#banner b{font-size:42px}
+  #score{font-size:34px}#bar{width:120px}#boost{width:92px;height:92px}#stick{width:116px;height:116px}#boost span{font-size:16px}#banner b{font-size:42px}
   .over p{margin-top:9px;font-size:17px}.over button{margin-top:16px;min-height:54px}h1,h2{font-size:52px}}
 </style>
 </head>
@@ -70,13 +73,14 @@ button:focus-visible{outline:4px solid #fff;outline-offset:3px}
   </div>
   <div id="chain" aria-label="Farbige Fische kannst du fressen"></div>
 </div>
+<div id="stick" role="img" aria-label="Joystick zum Steuern" hidden><i></i></div>
 <button id="boost" class="ready" type="button" hidden><span>Boost</span></button>
 <div id="banner" aria-live="polite"><b></b><span></span></div>
 
 <section class="over" id="start"><div>
   <h1>Aquarium</h1>
   <p>Friss Futter und kleinere Fische, um zu wachsen. Grössere Fische fressen dich.</p>
-  <p>Steuern: Finger halten oder Maus bewegen.<br>Fliehen: Boost-Knopf, Mausklick oder Leertaste.</p>
+  <p>Steuern: Joystick links oder Maus bewegen.<br>Fliehen: Boost-Knopf rechts, Mausklick oder Leertaste.</p>
   <p class="turn">Am besten spielst du im Querformat.</p>
   <button type="button">Start</button>
 </div></section>
@@ -370,7 +374,8 @@ function drawPlant(c, p, t) {
 const cv = $('#sea'), ctx = cv.getContext('2d', { alpha: false });
 let vw = 0, vh = 0, dpr = 1, scale = 1, time = 0;
 const cam = { x: W / 2, y: H / 2, w: 1100, h: 800 };
-const input = { on: false, x: 0, y: 0, id: null };
+const input = { on: false, x: 0, y: 0 };             // Mausziel auf dem Bildschirm
+const stick = { id: null, x: 0, y: 0 };              // Joystick, x und y zwischen -1 und 1
 let mode = 'start', score = 0, stage = 0, player, fish = [], food = [], bubbles = [], pops = [], foodTimer = 0, overTimer = 0;
 let best = 0; try { best = +localStorage.getItem('aquarium-best') || 0; } catch { }
 
@@ -408,7 +413,7 @@ function addFish(sp, first) {
     if (seen && !(first && canEat(sp) && Math.hypot(x - player.x, y - player.y) > 180)) continue;
     if (solids.some(s => Math.hypot(x - s.x, y - s.y) < s.r + sp.size * .5)) continue;
     const a = Math.random() < .5 ? 0 : Math.PI;
-    fish.push({ sp, x, y, a, want: a, think: rnd(0, 2), size: sp.size, fat: sp.fat, face: a ? -1 : 1, flip: a ? -1 : 1, ph: rnd(0, 6), open: 0, chase: 0, rest: rnd(0, 1), alert: 0 });
+    fish.push({ sp, x, y, a, want: a, think: rnd(0, 2), size: sp.size, fat: sp.fat, face: a ? -1 : 1, flip: a ? -1 : 1, ph: rnd(0, 6), open: 0 });
     return;
   }
 }
@@ -443,7 +448,10 @@ function animate(f, dt, speed) {
 function movePlayer(dt) {
   const p = player; let vx = 0, vy = 0;
   p.safe -= dt; p.boost -= dt; if (p.boost <= 0) p.cool = Math.max(0, p.cool - dt);
-  if (input.on) {
+  if (stick.id !== null) {
+    const d = Math.hypot(stick.x, stick.y);
+    if (d > .12) { vx = stick.x * SPEED; vy = stick.y * SPEED; p.a = turnTo(p.a, Math.atan2(vy, vx), dt * 12); }
+  } else if (input.on) {
     const dx = cam.x + (input.x - vw / 2) / scale - p.x, dy = cam.y + (input.y - vh / 2) / scale - p.y, d = Math.hypot(dx, dy);
     if (d > 8) { const v = Math.min(SPEED, d * 5); vx = dx / d * v; vy = dy / d * v; if (d > 16) p.a = turnTo(p.a, Math.atan2(dy, dx), dt * 12); }
   }
@@ -458,27 +466,22 @@ function movePlayer(dt) {
 }
 function moveFish(f, dt) {
   const dx = player.x - f.x, dy = player.y - f.y, d = Math.hypot(dx, dy), foe = !canEat(f.sp), live = mode === 'play';
-  f.alert -= dt; f.rest -= dt; f.think -= dt;
-  let turn = 1.7;
-  if (live && foe && f.chase <= 0 && f.rest <= 0 && player.safe <= 0 && d < 190 + f.size * .5 && fish.filter(o => o.chase > 0).length < (score < 300 ? 1 : 2)) { f.chase = score < 300 ? 2.2 : 3.2; f.alert = 1; }
-  if (f.chase > 0) {
-    f.chase -= dt; turn = 2.5; f.want = Math.atan2(dy, dx);
-    if (!live || !foe || f.chase <= 0 || d > 520) { f.chase = 0; f.rest = 3.5; f.think = 1.2; f.want = f.a + rnd(-1, 1); }
-  } else if (live && !foe && d < 95 + player.size * .5) {
+  f.think -= dt;
+  // Grössere Fische verfolgen den Spieler nicht, sie schwimmen nur zufällig umher.
+  if (live && !foe && d < 95 + player.size * .5) {
     f.want = Math.atan2(-dy, -dx); f.think = .5;     // Beute weicht aus, dreht aber langsam
   } else if (f.think <= 0) {
     f.think = rnd(1.2, 3.2); f.want = (Math.random() < .5 ? 0 : Math.PI) + rnd(-.6, .6);
   }
-  if (f.chase <= 0) {                               // rechtzeitig vor Glas, Oberfläche und Sand abdrehen
-    const m = 70 + f.size * .6;
-    if (f.x < m && Math.cos(f.want) < 0 || f.x > W - m && Math.cos(f.want) > 0) f.want = Math.PI - f.want;
-    if (f.y < m && Math.sin(f.want) < 0 || f.y > FLOOR - m && Math.sin(f.want) > 0) f.want = -f.want;
-  }
-  f.a = turnTo(f.a, f.want, turn * dt);
+  // rechtzeitig vor Glas, Oberfläche und Sand abdrehen
+  const m = 70 + f.size * .6;
+  if (f.x < m && Math.cos(f.want) < 0 || f.x > W - m && Math.cos(f.want) > 0) f.want = Math.PI - f.want;
+  if (f.y < m && Math.sin(f.want) < 0 || f.y > FLOOR - m && Math.sin(f.want) > 0) f.want = -f.want;
+  f.a = turnTo(f.a, f.want, 1.7 * dt);
   f.x += Math.cos(f.a) * SPEED * dt; f.y += Math.sin(f.a) * SPEED * dt;
   const hit = collide(f);
-  if (hit !== null && f.chase <= 0) { f.want = hit + rnd(-.5, .5); f.think = 1; f.a = turnTo(f.a, f.want, dt * 4); }
-  f.open += ((f.chase > 0 && d < f.size * 1.4 ? .6 + .4 * Math.sin(time * 14) : 0) - f.open) * Math.min(1, dt * 12);
+  if (hit !== null) { f.want = hit + rnd(-.5, .5); f.think = 1; f.a = turnTo(f.a, f.want, dt * 4); }
+  f.open += ((live && foe && d < f.size * .9 ? .6 + .4 * Math.sin(time * 14) : 0) - f.open) * Math.min(1, dt * 12);
   animate(f, dt, SPEED);
 }
 function gain(points, x, y) {
@@ -516,12 +519,12 @@ function step(dt) {
   placeCam(1 - Math.exp(-dt * 5));
 }
 function gameOver(by) {
-  mode = 'dying'; overTimer = .8; by.open = 1; input.on = input.id === null && input.on;
+  mode = 'dying'; overTimer = .8; by.open = 1; dropStick();
   for (let i = 0; i < 24; i++) addBubble(player.x + rnd(-30, 30), player.y + rnd(-30, 30));
   const record = score > best; if (record) { best = score; try { localStorage.setItem('aquarium-best', best); } catch { } }
   $('#result').textContent = `${score} Punkte (${STAGES[stage].name})`;
   $('#reason').textContent = `Gefressen von: ${by.sp.name}. ` + (record ? 'Neuer Rekord!' : `Rekord: ${best} Punkte`);
-  $('#boost').hidden = true;
+  $('#boost').hidden = $('#stick').hidden = true;
 }
 
 /* ---------- Anzeige ---------- */
@@ -573,10 +576,6 @@ function render() {
   }
   for (const f of fish) if (seen(f.x, f.size)) {
     drawFish(f, draw[f.sp.id], f.sp.giant);
-    if (f.alert > 0) {
-      c.fillStyle = '#ff3b30'; c.beginPath(); c.arc(f.x, f.y - f.size * .38 - 22, 15, 0, TAU); c.fill();
-      c.fillStyle = '#fff'; c.font = '800 22px system-ui,sans-serif'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText('!', f.x, f.y - f.size * .38 - 21);
-    }
   }
   if (mode === 'play') {                             // heller Schein, damit man den eigenen Fisch sofort findet
     const p = player, r = p.size * .85, g = c.createRadialGradient(p.x, p.y, r * .2, p.x, p.y, r), col = STAGES[stage].glow;
@@ -625,15 +624,23 @@ function boost() {
 }
 function begin() {
   if (mode !== 'start' && mode !== 'over') return;
-  mode = 'play'; $('#start').hidden = $('#end').hidden = true; $('#hud').hidden = $('#boost').hidden = false; document.activeElement?.blur(); reset();
+  mode = 'play'; $('#start').hidden = $('#end').hidden = true; $('#hud').hidden = $('#boost').hidden = $('#stick').hidden = false; document.activeElement?.blur(); reset();
 }
 const aim = e => { input.on = true; input.x = e.clientX; input.y = e.clientY; };
-cv.addEventListener('pointerdown', e => {
-  e.preventDefault();
-  if (e.pointerType === 'mouse') { aim(e); boost(); } else { input.id = e.pointerId; aim(e); }
+cv.addEventListener('pointerdown', e => { e.preventDefault(); if (e.pointerType === 'mouse') { aim(e); boost(); } });
+addEventListener('pointermove', e => {
+  if (e.pointerId === stick.id) moveStick(e);
+  else if (e.pointerType === 'mouse' && !e.target.closest?.('#boost,#stick')) aim(e);
 });
-addEventListener('pointermove', e => { if (e.pointerType === 'mouse' ? !e.target.closest?.('#boost') : e.pointerId === input.id) aim(e); });
-for (const n of ['pointerup', 'pointercancel']) addEventListener(n, e => { if (e.pointerId === input.id) { input.id = null; input.on = false; } });
+function moveStick(e) {
+  const b = $('#stick').getBoundingClientRect(), r = b.width * .36;
+  const dx = (e.clientX - b.left - b.width / 2) / r, dy = (e.clientY - b.top - b.height / 2) / r, d = Math.max(1, Math.hypot(dx, dy));
+  stick.x = dx / d; stick.y = dy / d;
+  $('#stick i').style.transform = `translate(${stick.x * r}px,${stick.y * r}px)`;
+}
+function dropStick() { stick.id = null; stick.x = stick.y = 0; $('#stick i').style.transform = ''; }
+$('#stick').addEventListener('pointerdown', e => { e.preventDefault(); if (stick.id === null) { stick.id = e.pointerId; input.on = false; moveStick(e); } });
+for (const n of ['pointerup', 'pointercancel']) addEventListener(n, e => { if (e.pointerId === stick.id) dropStick(); });
 $('#boost').addEventListener('pointerdown', e => { e.preventDefault(); boost(); });
 addEventListener('keydown', e => {
   if (e.code === 'Space' && mode !== 'start' && mode !== 'over') { e.preventDefault(); if (!e.repeat) boost(); }
@@ -644,7 +651,7 @@ for (const b of document.querySelectorAll('.over button')) b.addEventListener('c
 for (const n of ['gesturestart', 'dblclick', 'contextmenu']) document.addEventListener(n, e => e.preventDefault());
 document.addEventListener('touchmove', e => e.preventDefault(), { passive: false });
 cv.addEventListener('touchstart', e => e.preventDefault(), { passive: false });
-addEventListener('blur', () => { input.on = false; input.id = null; });
+addEventListener('blur', () => { input.on = false; dropStick(); });
 
 /* ---------- Start ---------- */
 player = newPlayer(); resize(); addEventListener('resize', resize); reset();

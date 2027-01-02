@@ -15,6 +15,7 @@ function clean(o) {                                      // macht aus beliebigen
   d.lvl = Math.max(1, n0(o.lvl, 1) | 0); d.builders = Math.max(2, Math.min(3, n0(o.builders, 2) | 0));
   d.world = Math.min(WORLDS.length - 1, n0(o.world) | 0); d.eggs = d.eggs.map((_, i) => Math.floor(n0(o.eggs?.[i])));
   for (const f of FISH) { const x = o.fish?.[f.id]; if (x) d.fish[f.id] = { n: VAR.map((_, i) => Math.floor(n0(x.n?.[i]))), l: Math.max(1, Math.min(20, n0(x.l, 1) | 0)), m: n0(x.m), s: Math.min(5, n0(x.s) | 0) }; }
+  if (o.fish?.clown && !o.fish.sardelle) d.fish.sardelle.n[0] = 0;   // Startfisch nicht doppelt zählen
   for (const k in OLD) { const x = o.fish?.[k], q = OLD[k]; if (!x) continue; const t = d.fish[q] ||= { n: VAR.map(() => 0), l: 1, m: 0, s: 0 }; t.n = t.n.map((v, i) => v + Math.floor(n0(x.n?.[i]))); t.l = Math.max(t.l, Math.min(20, n0(x.l, 1) | 0)); t.m += n0(x.m); t.s = Math.max(t.s, Math.min(5, n0(x.s) | 0)); }
   const own = Array.isArray(o.sel) ? [OLD[o.sel[0]] || o.sel[0], o.sel[1]] : 0; if (Array.isArray(own) && d.fish[own[0]]?.n[own[1]]) d.sel = [own[0], own[1] | 0];
   if (Array.isArray(o.b)) { const b = o.b.filter(x => x && (Object.hasOwn(BUILD, x.t) || Object.hasOwn(DECO, x.t))).slice(0, 200).map(x => ({ t: x.t, x: n0(x.x) | 0, y: n0(x.y) | 0, l: Math.min(MAXL, n0(x.l) | 0), at: n0(x.at), c: n0(x.c) })); if (b.some(x => x.t === 'palast')) d.b = b; }

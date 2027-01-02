@@ -3,7 +3,7 @@ const RAR = [
   { n: 'Gewöhnlich', c: '#5d7f95' }, { n: 'Ungewöhnlich', c: '#2c9a55' }, { n: 'Selten', c: '#1c78e0' },
   { n: 'Episch', c: '#9a3be0' }, { n: 'Legendär', c: '#e07a00' }, { n: 'Mythisch', c: '#d8234f' }];
 
-// one: "1 zu N" beim Ausbrüten. g: Wachstum, s: Tempo. look: Aussehen für art.js
+// one: "1 zu N" beim Erwecken. g: Wachstum, s: Tempo. look: Aussehen für art.js
 const FISH = [
   { id: 'clown', n: 'Clownfisch', r: 0, one: 4, g: 1, s: 1, look: { h: 46, c: '#ff8a1f', b: '#ffb35c', f: '#ff8a1f', pat: 'bands', p: '#fff', tail: 'round', edge: 1 } },
   { id: 'doktor', n: 'Blauer Doktorfisch', r: 0, one: 5, g: 1.05, s: 1.04, look: { h: 50, c: '#1f6bff', b: '#3f8dff', f: '#ffd52e', pat: 'mask', p: '#10205e', tail: 'fork' } },
@@ -32,31 +32,31 @@ const FISH = [
   { id: 'walhai', n: 'Walhai', r: 5, one: 35000, g: 7.6, s: 1.1, look: { k: 'shark', h: 50, c: '#2f5d86', b: '#eef6fb', f: '#264d70', dots: '#dff2ff', calm: 1 } },
   { id: 'weiss', n: 'Weisser Hai', r: 5, one: 55000, g: 8.6, s: 1.26, look: { k: 'shark', h: 46, c: '#5b6e7c', b: '#ffffff', f: '#4b5c68', jaws: 1 } },
   { id: 'megalodon', n: 'Megalodon', r: 5, one: 100000, g: 10, s: 1.24, look: { k: 'shark', h: 56, c: '#3a3f4a', b: '#d9d2c6', f: '#2b2f38', jaws: 1, scars: 1 } },
-  // Für kommende Updates: "soon" entfernen, dann sind sie im Ei.
+  // Für kommende Updates: "soon" entfernen, dann sind sie in den Sternen.
   { id: 'mosa', n: 'Mosasaurus', r: 5, one: 150000, g: 12, s: 1.25, soon: 1, look: { k: 'shark', h: 42, c: '#3f7d4f', b: '#e6e3b0', f: '#2f6340', jaws: 1, ridge: 1 } },
   { id: 'robohai', n: 'Robo-Hai', r: 5, one: 200000, g: 13, s: 1.3, soon: 1, look: { k: 'shark', h: 44, c: '#9fb4c4', b: '#dfe9ef', f: '#ff6a3d', robo: 1 } }];
 const FID = Object.fromEntries(FISH.map((f, i) => [f.id, i]));
 const LIVE = FISH.filter(f => !f.soon);
 
-const VAR = [{ n: 'Normal', g: 1, c: '#2c86c9' }, { n: 'Gold', g: 1.5, one: 50, c: '#d99a00' }, { n: 'Regenbogen', g: 2.3, one: 600, c: '#e0459b' }, { n: 'Kosmos', g: 3.6, one: 8000, c: '#6a3df0' }];
+const VAR = [{ n: 'Normal', g: 1, c: '#36b6ff' }, { n: 'Glut', g: 1.5, one: 50, c: '#ff6a1f' }, { n: 'Frost', g: 2.3, one: 600, c: '#7fe9ff' }, { n: 'Aurora', g: 3.6, one: 8000, c: '#c05bff' }];
 const CRAFT = 10;                                        // so viele gleiche ergeben die nächste Stufe
 const STARS = [5e3, 5e4, 5e5, 4e6, 3e7];                 // Meisterschaft: gesammelte Gesamtgrösse
-const PITY = 40;                                         // spätestens so viele Eier bis Episch
+const PITY = 40;                                         // spätestens so viele Sterne bis Episch
 
 const WORLDS = [
-  { id: 'riff', n: 'Korallenriff', need: 1, coin: 1, luck: 1, egg: 'Riff-Ei', ec: ['#ffd84d', '#f29b1d'], sky: ['#5fe0f0', '#1a9fd6', '#0a5c9e'], sand: '#f3dca0', food: ['#ff8a2b', '#ffb52e', '#ff6a5b'], t: 'Warm, hell, voller kleiner Fische' },
-  { id: 'tief', n: 'Tiefsee', need: 3, coin: 2.2, luck: 3, egg: 'Tiefsee-Ei', ec: ['#b38bff', '#5a2fd0'], sky: ['#15508f', '#0c2a63', '#070f33'], sand: '#3c4a7c', food: ['#7dffe0', '#9ab8ff', '#f7a8ff'], t: 'Dunkel und leuchtend, 3× Glück pro Ei' },
-  { id: 'eis', n: 'Eismeer', need: 5, coin: 4.5, luck: 8, egg: 'Eis-Ei', ec: ['#e6fbff', '#6cc6ee'], sky: ['#dffbff', '#7cc8ea', '#2a6ea8'], sand: '#e9f6ff', food: ['#ff7aa8', '#ffb04a', '#ff5b6e'], t: 'Kristalle und Giganten, 8× Glück pro Ei' }];
+  { id: 'riff', n: 'Korallenriff', need: 1, coin: 1, luck: 1, egg: 'Riffstern', ec: ['#ffe45c', '#ff8a1f'], sky: ['#0fa3cf', '#1450cc', '#35118f'], sand: '#ff9e7a', food: ['#ffd23f', '#ff5fa8', '#5dffb0'], t: 'Warm, hell, voller kleiner Fische' },
+  { id: 'tief', n: 'Tiefsee', need: 3, coin: 2.2, luck: 3, egg: 'Tiefenstern', ec: ['#8affea', '#14a5c9'], sky: ['#2b2aa8', '#1a1266', '#0a0630'], sand: '#3a2a86', food: ['#7dffe0', '#9ab8ff', '#f7a8ff'], t: 'Dunkel und leuchtend, 3× Wunschkraft' },
+  { id: 'eis', n: 'Eismeer', need: 5, coin: 4.5, luck: 8, egg: 'Polarstern', ec: ['#ffffff', '#ff8fe0'], sky: ['#4fc3e6', '#2a68cf', '#4a2299'], sand: '#c9e8ff', food: ['#ff7aa8', '#ffb04a', '#ff5b6e'], t: 'Kristalle und Giganten, 8× Wunschkraft' }];
 const SOON = [['Urzeitmeer', 'Dinosaurier wie der Mosasaurus'], ['Robo-Werft', 'Roboterfische zum Zusammenbauen'], ['Savanne', 'Die erste Welt an Land'], ['Schwärme', 'Teams mit gemeinsamen Zielen und Wettkämpfen']];
 
 // max: Anzahl je Palaststufe. e: Wirkung je Stufe
 const BUILD = {
   palast: { n: 'Korallenpalast', cost: 150, f: 3.1, time: 2, max: () => 1, t: 'Das Herz deiner Stadt. Seine Stufe öffnet Welten, Bauplätze und höhere Stufen.', e: l => `Gebäude bis Stufe ${l}` },
   farm: { n: 'Muschelfarm', cost: 60, f: 2.5, time: 1, max: p => 1 + Math.ceil(p / 2), t: 'Züchtet Muscheln, auch wenn du nicht spielst.', e: l => `${num(farmRate(l))} Muscheln pro Stunde` },
-  nest: { n: 'Brutnest', cost: 120, f: 2.6, time: 1, max: p => p > 3 ? 2 : 1, t: 'Legt Riff-Eier, auch wenn du nicht spielst.', e: l => `${nestRate(l)} Eier pro Stunde` },
+  nest: { n: 'Sternenfänger', cost: 120, f: 2.6, time: 1, max: p => p > 3 ? 2 : 1, t: 'Fängt Riffsterne, auch wenn du nicht spielst.', e: l => `${nestRate(l)} Sterne pro Stunde` },
   lager: { n: 'Schatzkammer', cost: 100, f: 2.5, time: 1, max: () => 1, need: 2, t: 'Farmen und Nester sammeln länger, bis sie voll sind.', e: l => `Platz für ${4 + 2 * l} Stunden` },
   schule: { n: 'Fischschule', cost: 150, f: 2.6, time: 1.3, max: () => 1, need: 2, t: 'Alle deine Fische wachsen schneller.', e: l => `+${8 * l} % Wachstum` },
-  brunnen: { n: 'Glücksbrunnen', cost: 200, f: 2.6, time: 1.3, max: () => 1, need: 2, t: 'Bessere Chancen beim Ausbrüten.', e: l => `+${15 * l} % Glück` },
+  brunnen: { n: 'Wunschbrunnen', cost: 200, f: 2.6, time: 1.3, max: () => 1, need: 2, t: 'Bessere Chancen beim Erwecken.', e: l => `+${15 * l} % Wunschkraft` },
   werk: { n: 'Strömungswerk', cost: 180, f: 2.6, time: 1.2, max: () => 1, need: 3, t: 'Dein Boost hält länger.', e: l => `+${10 * l} % Boost` },
   markt: { n: 'Hafenmarkt', cost: 250, f: 2.6, time: 1.3, max: () => 1, need: 3, t: 'Mehr Muscheln bei jedem Tauchgang.', e: l => `+${8 * l} % Muscheln beim Tauchen` }};
 const MAXL = 8;
@@ -65,15 +65,17 @@ const DECO = {
   koralle: { n: 'Rote Koralle', coins: 40 }, gras: { n: 'Seegras', coins: 30 }, stein: { n: 'Findling', coins: 50 },
   amphore: { n: 'Amphore', coins: 300 }, saeule: { n: 'Alte Säule', coins: 800 }, kristall: { n: 'Leuchtkristall', pearls: 25 }, statue: { n: 'Goldene Haistatue', pearls: 120 }};
 
-const HATS = { party: { n: 'Partyhut', p: 20 }, brille: { n: 'Sonnenbrille', p: 35 }, pirat: { n: 'Piratenhut', p: 50 }, krone: { n: 'Königskrone', p: 120 } };
+const HATS = { party: { n: 'Partyhut', p: 20 }, brille: { n: 'Sonnenbrille', p: 35 }, pirat: { n: 'Piratenhut', p: 50 }, krone: { n: 'Königskrone', p: 120 }, horn: { n: 'Einhorn', p: 70 }, schein: { n: 'Heiligenschein', p: 90 } };
+// Skins färben jeden Fisch um, rein fürs Aussehen
+const SKINS = { bonbon: { n: 'Zuckerstange', p: 40 }, zebra: { n: 'Zebra', p: 40 }, tiger: { n: 'Tiger', p: 60 }, neon: { n: 'Neon', p: 90 }, lava: { n: 'Lava', p: 110 } }, SK = Object.keys(SKINS);
 const TRAILS = { blasen: { n: 'Blasenspur', p: 20 }, sterne: { n: 'Sternenspur', p: 45 }, regen: { n: 'Regenbogenspur', p: 90 } };
-const POTIONS = { luck: { n: 'Glückstrank', t: 'Doppeltes Glück, 10 Minuten', coins: 400 }, grow: { n: 'Wachstumstrank', t: 'Doppeltes Wachstum, 10 Minuten', coins: 300 } };
-// Noch KEINE echte Zahlung. Zufallsware (Eier, Glück) gibt es mit Absicht nie gegen Perlen oder Geld.
+const POTIONS = { luck: { n: 'Wunschtrank', t: 'Doppelte Wunschkraft, 10 Minuten', coins: 400 }, grow: { n: 'Wachstumstrank', t: 'Doppeltes Wachstum, 10 Minuten', coins: 300 } };
+// Noch KEINE echte Zahlung. Zufallsware (Sterne, Wunschkraft) gibt es mit Absicht nie gegen Perlen oder Geld.
 const PACKS = [['Handvoll Perlen', 80, 'CHF 2.–'], ['Perlentruhe', 450, 'CHF 9.–'], ['Ozean-Pass, 30 Tage', 0, 'CHF 5.–']];
 
 const QUESTS = {
-  food: ['Friss {} Futterstücke', 250], fish: ['Friss {} andere Fische', 20], egg: ['Sammle {} Eier beim Tauchen', 15],
-  hatch: ['Brüte {} Eier aus', 20], size: ['Erreiche Grösse {} in einem Tauchgang', 5000], chest: ['Öffne {} Schatztruhen', 2], collect: ['Ernte {}-mal in deiner Stadt', 4] };
+  food: ['Friss {} Futterstücke', 250], fish: ['Friss {} andere Fische', 20], egg: ['Sammle {} Sterne beim Tauchen', 15],
+  hatch: ['Erwecke {} Sterne', 20], size: ['Erreiche Grösse {} in einem Tauchgang', 5000], chest: ['Öffne {} Schatztruhen', 2], nova: ['Zünde {}-mal deine Nova', 3], collect: ['Ernte {}-mal in deiner Stadt', 4] };
 const GIFTS = [{ coins: 150 }, { eggs: 10 }, { pearls: 5 }, { coins: 500 }, { eggs: 25 }, { pearls: 10 }, { pearls: 25 }];
 
 // Online-Namen werden gewürfelt statt getippt: so landen keine echten Namen oder Beleidigungen im Spiel.

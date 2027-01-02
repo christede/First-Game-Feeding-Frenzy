@@ -3,9 +3,9 @@ const KEY = 'flossenreich-1';
 const fresh = () => ({
   v: 1, rev: 0, coins: 200, pearls: 10, eggs: [5, 0, 0], xp: 0, lvl: 1, fish: { clown: { n: [1, 0, 0, 0], l: 1, m: 0, s: 0 } }, sel: ['clown', 0],
   b: [{ t: 'palast', x: 2, y: 2, l: 1, at: 0, c: 0 }], builders: 2, pity: 0, hatched: 0, col: 0, best: 0, world: 0,
-  pot: { luck: 0, grow: 0 }, hats: [], trails: [], hat: '', trail: '', head: 0,
+  pot: { luck: 0, grow: 0 }, hats: [], trails: [], skins: [], hat: '', trail: '', skin: '', head: 0,
   day: '', quests: [], gift: 0, giftDay: '', name: [Math.random() * NA.length | 0, Math.random() * NB.length | 0, 1 + Math.random() * 99 | 0],
-  set: { side: 'left', stick: 'free', size: 1, sound: true, rest: true } });
+  set: { side: 'left', stick: 'free', size: 1, sound: true, music: true, fx: true, rest: true } });
 let S = fresh();
 
 const n0 = (v, d = 0, max = 1e15) => typeof v === 'number' && isFinite(v) ? Math.max(0, Math.min(max, v)) : d;
@@ -19,11 +19,12 @@ function clean(o) {                                      // macht aus beliebigen
   if (Array.isArray(o.b)) { const b = o.b.filter(x => x && (Object.hasOwn(BUILD, x.t) || Object.hasOwn(DECO, x.t))).slice(0, 200).map(x => ({ t: x.t, x: n0(x.x) | 0, y: n0(x.y) | 0, l: Math.min(MAXL, n0(x.l) | 0), at: n0(x.at), c: n0(x.c) })); if (b.some(x => x.t === 'palast')) d.b = b; }
   for (const k of ['luck', 'grow']) d.pot[k] = n0(o.pot?.[k]);
   d.hats = Object.keys(HATS).filter(k => o.hats?.includes?.(k)); d.trails = Object.keys(TRAILS).filter(k => o.trails?.includes?.(k));
+  d.skins = SK.filter(k => o.skins?.includes?.(k)); d.skin = d.skins.includes(o.skin) ? o.skin : '';
   d.hat = d.hats.includes(o.hat) ? o.hat : ''; d.trail = d.trails.includes(o.trail) ? o.trail : '';
   for (const k of ['day', 'giftDay']) d[k] = /^\d+-\d+-\d+$/.test(o[k]) ? o[k] : '';
   if (Array.isArray(o.quests)) d.quests = o.quests.filter(q => q && Object.hasOwn(QUESTS, q.k)).slice(0, 3).map(q => ({ k: q.k, need: n0(q.need, 1), have: n0(q.have), done: !!q.done }));
   if (Array.isArray(o.name)) d.name = [n0(o.name[0]) % NA.length | 0, n0(o.name[1]) % NB.length | 0, Math.max(1, n0(o.name[2], 1) % 100 | 0)];
-  const s = o.set || {}; d.set = { side: s.side === 'right' ? 'right' : 'left', stick: s.stick === 'fixed' ? 'fixed' : 'free', size: Math.max(.7, n0(s.size, 1, 1.5)), sound: s.sound !== false, rest: s.rest !== false };
+  const s = o.set || {}; d.set = { side: s.side === 'right' ? 'right' : 'left', stick: s.stick === 'fixed' ? 'fixed' : 'free', size: Math.max(.7, n0(s.size, 1, 1.5)), sound: s.sound !== false, music: s.music !== false, fx: s.fx !== false, rest: s.rest !== false };
   return d;
 }
 const store = { get() { try { return clean(JSON.parse(localStorage.getItem(KEY))); } catch { return null; } }, set(o) { try { localStorage.setItem(KEY, JSON.stringify(o)); return true; } catch { return false; } } };
@@ -84,7 +85,10 @@ const xpFor = l => Math.round(120 * l ** 1.6);
 function addXp(x) { S.xp += x; let up = 0; while (S.xp >= xpTotal(S.lvl)) { S.lvl++; up++; S.pearls += 3; S.coins += 50 * S.lvl; } return up; }
 const _xt = [0]; const xpTotal = l => { while (_xt.length <= l) _xt.push(_xt.at(-1) + xpFor(_xt.length)); return _xt[l]; };
 
-// --- Eier und Sammlung ---
+// Aussehen: Skin vor Variante
+const look = (v = S.sel[1]) => S.skin ? 4 + SK.indexOf(S.skin) : v;
+
+// --- Sterne und Sammlung ---
 function addFish(id, v) { const f = S.fish[id] ||= { n: [0, 0, 0, 0], l: 1, m: 0, s: 0 }; const neu = !f.n[v]; f.n[v]++; return neu; }
 function roll(w, rnd = Math.random) {
   const L = luck(w), list = [...LIVE].sort((a, b) => b.one - a.one); let pick = null;

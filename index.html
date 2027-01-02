@@ -3,9 +3,9 @@
 <head>
 <meta charset="utf-8">
 <title>Flossenreich</title>
-<meta name="claude:search" content="Flossenreich, ein Fressen-und-Wachsen-Spiel mit eigener Unterwasserstadt, ähnlich wie Feeding Frenzy mit Aufbauspiel. Man taucht als Fisch, frisst Futter und kleinere Fische, sammelt Muscheln und Eier, brütet Fische vom Clownfisch bis zum Megalodon aus und baut eine bleibende Stadt. Bunt gezeichnet, offline und online, mit Joystick.">
+<meta name="claude:search" content="Flossenreich, ein leuchtendes Unterwasserspiel: Man schwimmt als Fisch, frisst Plankton und kleinere Fische, baut Bissketten, zündet die Nova und sammelt gefallene Sterne. Daraus erweckt man neue Fische vom Clownfisch bis zum Megalodon und baut eine bleibende Stadt am Meeresgrund. Mit Musik, Skins, Joystick, offline und online.">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
-<meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Flossenreich"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="theme-color" content="#0a4c8c">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Flossenreich"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="theme-color" content="#4b17a0">
 <link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon.png"><link rel="icon" href="icon.png">
 <link rel="stylesheet" href="css/style.css">
 </head>
@@ -13,7 +13,8 @@
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
 <symbol id="i-shell" viewBox="0 0 40 40"><path d="M20 36C14 34 4 26 4 16 5 11 9 9 12 10 13 5 17 3 20 5c3-2 7 0 8 5 3-1 7 1 8 6 0 10-10 18-16 20Z" fill="#ff8fb8" stroke="#8e2a5a" stroke-width="2.6"/><path d="M20 33V10M17 32 10 15M23 32l7-17" stroke="#8e2a5a" stroke-width="2.2" fill="none"/></symbol>
 <symbol id="i-pearl" viewBox="0 0 40 40"><circle cx="20" cy="20" r="15" fill="#d9ccff" stroke="#5a3fa8" stroke-width="2.6"/><path d="M9 25c4 7 16 9 22 0-5 4-15 5-22 0Z" fill="#a78ef0"/><circle cx="15" cy="14" r="4.5" fill="#fff"/></symbol>
-<symbol id="i-egg" viewBox="0 0 40 40"><path d="M20 4c9 1 16 32 0 32S11 5 20 4Z" fill="#ffd23f" stroke="#8a5200" stroke-width="2.6"/><circle cx="17" cy="15" r="3" fill="#fff8d0"/><circle cx="24" cy="26" r="2.6" fill="#f29b1d"/></symbol>
+<symbol id="i-star" viewBox="0 0 40 40"><path d="m20 4 4.800 10.400 11.200 1.400-8.300 7.800 2.200 11.400L20 29.300 10.100 35l2.200-11.400L4 15.800l11.200-1.400Z" fill="#ffd83f" stroke="#ff7a1f" stroke-width="3.400" stroke-linejoin="round"/><circle cx="16.500" cy="17" r="3" fill="#fff"/></symbol>
+<symbol id="i-chain" viewBox="0 0 40 40"><path d="M22 3 8 23h9l-3 14 17-21H21Z" fill="#5ffcff" stroke="#1746c9" stroke-width="2.600" stroke-linejoin="round"/></symbol>
 <symbol id="i-crab" viewBox="0 0 40 40"><path d="M8 18C1 14 3 5 10 5L9 11l5-3c2 5-1 9-4 10m22 0c7-4 5-13-2-13l1 6-5-3c-2 5 1 9 4 10" fill="#ff6a4d" stroke="#7d1d10" stroke-width="2"/><path d="m9 30-5 4M12 33l-3 4M31 30l5 4M28 33l3 4" stroke="#7d1d10" stroke-width="3" stroke-linecap="round"/><ellipse cx="20" cy="25" rx="13" ry="9.500" fill="#ff6a4d" stroke="#7d1d10" stroke-width="2.4"/><circle cx="15.500" cy="22" r="3.300" fill="#fff"/><circle cx="24.500" cy="22" r="3.300" fill="#fff"/><circle cx="16" cy="22" r="1.700" fill="#1a1430"/><circle cx="25" cy="22" r="1.700" fill="#1a1430"/></symbol>
 <symbol id="i-gear" viewBox="0 0 40 40"><path d="M20 20V5m0 30V20m0 0 13-7.500M7 27.500 20 20m0 0 13 7.500M7 12.500 20 20" stroke="currentColor" stroke-width="7" stroke-linecap="round"/><circle cx="20" cy="20" r="11" fill="currentColor"/><circle cx="20" cy="20" r="5" fill="#0d6ba8"/></symbol>
 <symbol id="i-fish" viewBox="0 0 40 40"><path d="M12 20 3 11v18Z" fill="#ffb35c" stroke="#7a3300" stroke-width="2.400" stroke-linejoin="round"/><path d="M9 20C15 7 31 8 37 20 31 32 15 33 9 20Z" fill="#ff8a1f" stroke="#7a3300" stroke-width="2.400"/><path d="M20 10.500c-3 6-3 13 0 19l5 .6c-3-6-3-14 0-20Z" fill="#fff"/><circle cx="30" cy="17" r="2.600" fill="#1a1430"/></symbol>
@@ -26,16 +27,16 @@
 </defs></svg>
 <canvas id="game" aria-label="Spielfeld"></canvas>
 <header id="top"><div id="level"><b id="lv">1</b><div id="xp"><i></i></div></div>
-<div class="res"><svg class="i"><use href="#i-shell"/></svg><b id="coins">0</b></div><div class="res"><svg class="i"><use href="#i-egg"/></svg><b id="eggs">0</b></div><div class="res"><svg class="i"><use href="#i-pearl"/></svg><b id="pearls">0</b></div><div class="res"><svg class="i"><use href="#i-crab"/></svg><b id="crabs">2/2</b></div>
+<div class="res"><svg class="i"><use href="#i-shell"/></svg><b id="coins">0</b></div><div class="res"><svg class="i"><use href="#i-star"/></svg><b id="eggs">0</b></div><div class="res"><svg class="i"><use href="#i-pearl"/></svg><b id="pearls">0</b></div><div class="res"><svg class="i"><use href="#i-crab"/></svg><b id="crabs">2/2</b></div>
 <button id="gear" data-a="settings" aria-label="Einstellungen"><svg class="i"><use href="#i-gear"/></svg></button></header>
 <button id="goal" data-a="goal"><small>Nächstes Ziel</small><span></span></button>
 <button id="cancel" data-a="cancel" class="b alt" hidden>Abbrechen</button>
-<nav id="nav"><button data-a="build"><svg class="i"><use href="#i-hammer"/></svg>Bauen</button><button data-a="fish"><svg class="i"><use href="#i-fish"/></svg>Fische</button><button data-a="dive" class="divebtn">Tauchen</button><button data-a="hatch"><svg class="i"><use href="#i-egg"/></svg>Brüten</button><button data-a="quests"><svg class="i"><use href="#i-list"/></svg>Aufgaben</button><button data-a="shop"><svg class="i"><use href="#i-shop"/></svg>Laden</button></nav>
-<section id="hud"><div id="loot"><span><svg class="i"><use href="#i-shell"/></svg><b id="rc">0</b></span><span><svg class="i"><use href="#i-egg"/></svg><b id="re">0</b></span><button data-a="leave" class="b alt">Auftauchen</button></div><div id="mid"><b id="rush"></b><small id="status"></small></div><ol id="board"></ol></section>
-<div id="stick"><i></i></div><button id="boost"><span>Boost</span></button>
+<nav id="nav"><button data-a="build"><svg class="i"><use href="#i-hammer"/></svg>Bauen</button><button data-a="fish"><svg class="i"><use href="#i-fish"/></svg>Fische</button><button data-a="dive" class="divebtn">Tauchen</button><button data-a="hatch"><svg class="i"><use href="#i-star"/></svg>Sterne</button><button data-a="quests"><svg class="i"><use href="#i-list"/></svg>Aufgaben</button><button data-a="shop"><svg class="i"><use href="#i-shop"/></svg>Laden</button></nav>
+<section id="hud"><div id="loot"><span><svg class="i"><use href="#i-shell"/></svg><b id="rc">0</b></span><span><svg class="i"><use href="#i-star"/></svg><b id="re">0</b></span><button data-a="leave" class="b alt">Auftauchen</button></div><div id="mid"><b id="rush"></b><small id="status"></small></div><ol id="board"></ol></section>
+<div id="stick"><i></i></div><div id="chain"></div><button id="nova" data-a="nova"><span>Nova</span></button><button id="boost"><span>Boost</span></button>
 <div id="floats"></div><div id="banner"></div>
 <section id="sheet" role="dialog" aria-labelledby="title" hidden><div id="panel"><h1 id="title"></h1><button id="x" data-a="close" aria-label="Schliessen"><svg class="i"><use href="#i-x"/></svg></button><div id="body"></div></div></section>
 <section id="hatch" hidden></section><div id="toast" role="status"></div>
-<script src="js/data.js"></script><script src="js/save.js"></script><script src="js/art.js"></script><script src="js/net.js"></script><script src="js/world.js"></script><script src="js/city.js"></script><script src="js/ui.js"></script><script src="js/main.js"></script>
+<script src="js/data.js"></script><script src="js/save.js"></script><script src="js/art.js"></script><script src="js/audio.js"></script><script src="js/net.js"></script><script src="js/world.js"></script><script src="js/city.js"></script><script src="js/ui.js"></script><script src="js/main.js"></script>
 </body>
 </html>

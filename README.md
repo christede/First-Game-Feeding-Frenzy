@@ -14,9 +14,12 @@ Ein Fressen-und-Wachsen-Spiel mit eigener Unterwasserstadt. Im Meer frisst du di
 | --- | --- |
 | `js/data.js` | Fische, Welten, Gebäude, Preise. Neue Inhalte kommen hier dazu |
 | `js/save.js` | Spielstand, Wirtschaft, Chancen beim Erwecken (ohne Anzeige, per `npm test` geprüft) |
-| `js/world.js` | Tauchgang: Regeln, Computerfische, Meer |
-| `js/city.js` | Stadtansicht |
-| `js/art.js` | Alle Zeichnungen, es gibt keine Bilddateien |
+| `js/world.js` | Tauchgang: Regeln und Computerfische |
+| `js/city.js` | Stadt: antippen, Beschriftung |
+| `js/scene.js` | 3D-Anzeige von Meer und Stadt |
+| `js/models.js` | 3D-Modelle: Fische, Gebäude, Korallen |
+| `js/art.js` | Fischhaut und Skins, es gibt keine Bilddateien |
+| `lib/three.min.js` | 3D-Bibliothek three.js (MIT-Lizenz, liegt bei) |
 | `js/audio.js` | Musik und Klänge, live erzeugt, es gibt keine Tondateien |
 | `js/net.js`, `server.js` | Online-Spiel |
 | `js/ui.js`, `js/main.js` | Menüs, Eingabe, Ablauf |

@@ -1,9 +1,9 @@
 // Spielstand und Wirtschaft. Keine Anzeige hier drin, damit man alles testen kann.
 const KEY = 'flossenreich-1';
 const fresh = () => ({
-  v: 1, rev: 0, coins: 200, pearls: 10, eggs: [5, 0, 0], xp: 0, lvl: 1, fish: { clown: { n: [1, 0, 0, 0], l: 1, m: 0, s: 0 } }, sel: ['clown', 0],
+  v: 1, rev: 0, coins: 200, pearls: 10, eggs: [5, 0, 0], xp: 0, lvl: 1, fish: { sardelle: { n: [1, 0, 0, 0], l: 1, m: 0, s: 0 } }, sel: ['sardelle', 0],
   b: [{ t: 'palast', x: 2, y: 2, l: 1, at: 0, c: 0 }], builders: 2, pity: 0, hatched: 0, col: 0, best: 0, world: 0,
-  pot: { luck: 0, grow: 0 }, hats: [], trails: [], skins: [], hat: '', trail: '', skin: '', head: 0,
+  pot: { luck: 0, grow: 0 }, hats: [], trails: [], skins: [], hat: '', trail: '', skin: '', head: 0, tut: 0, seen: 0,
   day: '', quests: [], gift: 0, giftDay: '', name: [Math.random() * NA.length | 0, Math.random() * NB.length | 0, 1 + Math.random() * 99 | 0],
   set: { side: 'left', stick: 'free', size: 1, sound: true, music: true, fx: true, rest: true } });
 let S = fresh();
@@ -11,11 +11,12 @@ let S = fresh();
 const n0 = (v, d = 0, max = 1e15) => typeof v === 'number' && isFinite(v) ? Math.max(0, Math.min(max, v)) : d;
 function clean(o) {                                      // macht aus beliebigen Daten einen gültigen Spielstand
   const d = fresh(); if (!o || typeof o !== 'object' || o.v !== 1) return null;
-  for (const k of ['rev', 'coins', 'pearls', 'xp', 'pity', 'hatched', 'col', 'best', 'gift', 'head']) d[k] = n0(o[k], d[k]);
+  for (const k of ['rev', 'coins', 'pearls', 'xp', 'pity', 'hatched', 'col', 'best', 'gift', 'head', 'tut', 'seen']) d[k] = n0(o[k], d[k]);
   d.lvl = Math.max(1, n0(o.lvl, 1) | 0); d.builders = Math.max(2, Math.min(3, n0(o.builders, 2) | 0));
   d.world = Math.min(WORLDS.length - 1, n0(o.world) | 0); d.eggs = d.eggs.map((_, i) => Math.floor(n0(o.eggs?.[i])));
   for (const f of FISH) { const x = o.fish?.[f.id]; if (x) d.fish[f.id] = { n: VAR.map((_, i) => Math.floor(n0(x.n?.[i]))), l: Math.max(1, Math.min(20, n0(x.l, 1) | 0)), m: n0(x.m), s: Math.min(5, n0(x.s) | 0) }; }
-  const own = o.sel; if (Array.isArray(own) && d.fish[own[0]]?.n[own[1]]) d.sel = [own[0], own[1] | 0];
+  for (const k in OLD) { const x = o.fish?.[k], q = OLD[k]; if (!x) continue; const t = d.fish[q] ||= { n: VAR.map(() => 0), l: 1, m: 0, s: 0 }; t.n = t.n.map((v, i) => v + Math.floor(n0(x.n?.[i]))); t.l = Math.max(t.l, Math.min(20, n0(x.l, 1) | 0)); t.m += n0(x.m); t.s = Math.max(t.s, Math.min(5, n0(x.s) | 0)); }
+  const own = Array.isArray(o.sel) ? [OLD[o.sel[0]] || o.sel[0], o.sel[1]] : 0; if (Array.isArray(own) && d.fish[own[0]]?.n[own[1]]) d.sel = [own[0], own[1] | 0];
   if (Array.isArray(o.b)) { const b = o.b.filter(x => x && (Object.hasOwn(BUILD, x.t) || Object.hasOwn(DECO, x.t))).slice(0, 200).map(x => ({ t: x.t, x: n0(x.x) | 0, y: n0(x.y) | 0, l: Math.min(MAXL, n0(x.l) | 0), at: n0(x.at), c: n0(x.c) })); if (b.some(x => x.t === 'palast')) d.b = b; }
   for (const k of ['luck', 'grow']) d.pot[k] = n0(o.pot?.[k]);
   d.hats = Object.keys(HATS).filter(k => o.hats?.includes?.(k)); d.trails = Object.keys(TRAILS).filter(k => o.trails?.includes?.(k));

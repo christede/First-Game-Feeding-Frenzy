@@ -1,5 +1,5 @@
 // Ablauf: Eingabe, Ton, Sicherung, Spielschleife.
-const cv = $('#game'), cx = cv.getContext('2d'); let W = 0, H = 0, DPR = 1, dive = null, last = 0, hudT = 0, connecting = false, sinceRest = 0, online_ = false;
+const cv = $('#game'), ov = $('#over'), cx = ov.getContext('2d'); let W = 0, H = 0, DPR = 1, dive = null, last = 0, hudT = 0, connecting = false, sinceRest = 0, online_ = false;
 const inp = { x: 0, y: 0, boost: false }, keys = new Set;
 // --- Sicherung im Konto (nur auf claude.ai) ---
 const Cloud = {
@@ -22,10 +22,10 @@ function bank(by) {                                        // alles Gesammelte g
   if (!dive || dive.banked) return; dive.banked = true; const r = dive.run, id = dive.me.id, f = S.fish[id]; S.coins += Math.round(r.coins); S.eggs[S.world] += r.eggs; if (f) f.m += Math.max(0, Math.round(r.top - r.from)) + 1;
   const rec = r.top > S.best && S.best > 0; S.best = Math.max(S.best, Math.round(r.top)); quest('food', r.food); quest('fish', r.fish); quest('egg', r.eggs); quest('chest', r.chest); quest('nova', r.nova); quest('size', Math.round(r.top), true); const up = addXp(Math.round(r.xp)); save(); Cloud.push(true); UI.show('result', { ...r, coins: Math.round(r.coins), rec, up, by });
 }
-function home() { dive?.net.leave(); dive = null; document.body.className = ''; Sound.mode = 'city'; Sound.heat = Sound.danger = 0; UI.close(); UI.top(); if (S.set.rest && sinceRest > 1800) { sinceRest = 0; UI.toast('Schon 30 Minuten dabei. Zeit für eine kleine Pause? Deine Stadt arbeitet weiter.'); } }
+function home() { $('#coach').hidden = true; edge.style.opacity = 0; edgeS = ''; dive?.net.leave(); dive = null; document.body.className = ''; Sound.mode = 'city'; Sound.heat = Sound.danger = 0; UI.close(); UI.top(); if (S.set.rest && sinceRest > 1800) { sinceRest = 0; UI.toast('Schon 30 Minuten dabei. Zeit für eine kleine Pause? Deine Stadt arbeitet weiter.'); } }
 // --- Knöpfe ---
 const ACT = {
-  close() { if (UI.cur === 'result') return home(); UI.cur === 'one' ? UI.show('fish') : UI.close(); }, build: () => UI.show('build'), fish: () => UI.show('fish'), one: id => UI.show('one', id), hatch: () => UI.show('hatch'), quests: () => { daily(); UI.show('quests'); }, shop: () => UI.show('shop'), dive: () => UI.show('dive'), settings: () => UI.show('settings'),
+  close() { if (UI.cur === 'result') return home(); if (UI.cur === 'help') S.seen = 1; UI.cur === 'one' ? UI.show('fish') : UI.close(); }, build: () => UI.show('build'), fish: () => UI.show('fish'), one: id => UI.show('one', id), hatch: () => UI.show('hatch'), quests: () => { daily(); UI.show('quests'); }, shop: () => UI.show('shop'), dive: () => UI.show('dive'), help: () => UI.show('help'), helpok() { S.seen = 1; UI.close(); UI.changed(); }, settings: () => UI.show('settings'),
   goal() { const k = UI.goal()[1]; k === 'palast' ? UI.building(S.b.find(b => b.t === 'palast')) : ACT[k](); },
   place(t) { UI.close(); City.mode = { t }; UI.toast('Tippe auf ein grünes Feld'); }, move() { const b = City.sel; UI.close(); City.mode = { b }; UI.toast('Tippe auf den neuen Platz'); }, cancel() { City.mode = null; },
   up() { if (upgrade(City.sel)) { snd('build'); UI.changed(); } }, skip() { if (skip(City.sel)) { snd('wow'); UI.changed(); } },
@@ -56,19 +56,28 @@ const nv = $('#nova'), bo = $('#boost'); bo.addEventListener('pointerdown', e =>
 addEventListener('keydown', e => { if (/TEXTAREA|INPUT/.test(e.target.tagName)) return; keys.add(e.code); if (e.code === 'Escape') { if (City.mode) City.mode = null; else if (!$('#hatch').hidden) ACT.hclose(); else if (UI.cur) ACT.close(); } if (dive && (e.code === 'KeyE' || e.code === 'Enter')) dive.nova(); if (dive && /Arrow|Space/.test(e.code)) e.preventDefault(); }); addEventListener('keyup', e => keys.delete(e.code)); addEventListener('blur', () => { keys.clear(); inp.boost = false; }); addEventListener('contextmenu', e => { if (e.target.id !== 'code') e.preventDefault(); });
 // --- Schleife ---
 let quality = 1, slow = 0;                                  // langsame Geräte bekommen weniger Bildpunkte
-function size(e) { W = innerWidth; H = innerHeight; DPR = Math.min(2, devicePixelRatio || 1) * quality; if (W * H * DPR * DPR > 5e6) DPR = Math.sqrt(5e6 / W / H); cv.width = W * DPR; cv.height = H * DPR; if (e) City.touched = false; stick.place(); }
+function size(e) { W = innerWidth; H = innerHeight; DPR = Math.min(2, devicePixelRatio || 1) * quality; if (W * H * DPR * DPR > 3.6e6) DPR = Math.sqrt(3.6e6 / W / H); const q = Math.min(2, devicePixelRatio || 1); ov.width = W * q; ov.height = H * q; ov.q = q; GFX.size(W, H, DPR); if (e) City.touched = false; stick.place(); }
 addEventListener('resize', size);
 function hud() {
   const m = dive.me, r = dive.run, [on, s] = rushLeft(), t = Math.ceil(s); $('#rush').textContent = on ? `Sternenregen! ${t} s` : `Sternenregen in ${t / 60 | 0}:${String(t % 60).padStart(2, '0')}`; $('#rush').classList.toggle('on', on); $('#rc').textContent = num(r.coins); $('#re').textContent = num(r.eggs); bo.style.setProperty('--e', m.e + '%'); bo.classList.toggle('tired', !!m.tired); nv.style.setProperty('--e', (m.nova > 0 ? m.nova / 6.5 * 100 : m.power) + '%'); nv.classList.toggle('full', m.power >= 100); nv.classList.toggle('live', m.nova > 0); const mu = dive.mult(); $('#chain').textContent = mu > 1 ? `Kette ×${mu}` : ''; $('#chain').className = 'c' + mu; Sound.heat = on || m.nova > 0 ? 1 : 0; Sound.danger = dive.danger;
   const b = dive.board(), i = b.findIndex(x => x.me), top = b.slice(0, 5); if (i > 4) top[4] = b[i]; $('#board').replaceChildren(...top.map(x => { const d = document.createElement('li'); if (x.me) d.className = 'me'; if (x.real) d.className = 'real'; d.innerHTML = '<i></i><span></span><b></b>'; d.children[0].textContent = b.indexOf(x) + 1; d.children[1].textContent = x.me ? 'Du' : x.n; d.children[2].textContent = num(x.m); return d; }));
   if (online_) $('#status').textContent = dive.net.dead ? 'Verbindung weg, du spielst offline weiter' : `Online, ${dive.others.size + 1} ${dive.others.size ? 'Spieler' : 'Spieler, lade Freunde ein'}`; if (dive.net.dead) { dive.net = offline(); dive.others.clear(); online_ = false; }
 }
+const full = () => !$('#hatch').hidden;                      // die Stadt ist ganz verdeckt
+const edge = $('#edge'); let edgeS = '';
+function edges() { const m = dive.me, [k, a] = m.dead ? ['dead', .6] : m.nova > 0 ? ['nova', Math.min(1, m.nova) * .5] : ['dang', dive.danger > .05 ? dive.danger * (.6 + Math.sin(dive.t * 7) * .15) : 0], s = k + a.toFixed(2); if (s !== edgeS) { edgeS = s; edge.className = k; edge.style.opacity = a; } }
+// Erste Tauchgänge: ein Hinweis nach dem anderen, bis man es selbst gemacht hat
+const COACH = [['Zieh den Joystick, um zu schwimmen', (d, I) => Math.hypot(I.x, I.y) > .4 ? 1.2 : 0], ['Schwimm in die leuchtenden Kugeln, dann wächst du', d => d.run.food > 7 ? 9 : 0], ['Halte Boost gedrückt für mehr Tempo', d => d.me.boost ? 1 : 0], ['Grüne Zahl: friss ihn! Rote Zahl: schwimm weg!', d => d.run.fish > 0 ? 9 : 0], ['Der gelbe Pfeil führt dich zu einem Stern', d => d.run.eggs > 0 ? 9 : 0], ['Ist der Kreis voll, tippe auf Nova', d => d.run.nova > 0 ? 9 : 0]]; let coachT = 0;
+function coach(dt, I) { const e = $('#coach'), c = COACH[S.tut], show = c && !dive.me.dead && !UI.cur; e.hidden = !show; if (!show) return; if (e.textContent !== c[0]) { e.textContent = c[0]; e.classList.remove('in'); void e.offsetWidth; e.classList.add('in'); } if ((coachT += c[1](dive, I) * dt) > 1.2 || c[1](dive, I) > 5) { coachT = 0; S.tut++; snd('coin'); save(); } }
 function frame(t) {
   requestAnimationFrame(frame); const dt = Math.min(.05, (t - last) / 1e3 || .016); last = t; sinceRest += dt; slow = clamp(slow + (dt > .024 ? dt : -dt * 2), 0, 3); if (slow >= 3) { slow = 0; if (quality > .65) { quality *= .8; size(); } else LOW.on = true; }
-  if (dive) { const kx = (keys.has('ArrowRight') || keys.has('KeyD') ? 1 : 0) - (keys.has('ArrowLeft') || keys.has('KeyA') ? 1 : 0), ky = (keys.has('ArrowDown') || keys.has('KeyS') ? 1 : 0) - (keys.has('ArrowUp') || keys.has('KeyW') ? 1 : 0), k = Math.hypot(kx, ky) || 1; const I = { x: kx || ky ? kx / k : stick.x, y: kx || ky ? ky / k : stick.y, boost: inp.boost || keys.has('Space') }; dive.step(dt, I); dive.draw(cx, W, H, DPR, dt); }
-  else City.draw(cx, W, H, DPR, dt);
+  cx.setTransform(ov.q, 0, 0, ov.q, 0, 0); cx.clearRect(0, 0, W, H);
+  if (dive) { const kx = (keys.has('ArrowRight') || keys.has('KeyD') ? 1 : 0) - (keys.has('ArrowLeft') || keys.has('KeyA') ? 1 : 0), ky = (keys.has('ArrowDown') || keys.has('KeyS') ? 1 : 0) - (keys.has('ArrowUp') || keys.has('KeyW') ? 1 : 0), k = Math.hypot(kx, ky) || 1; const I = { x: kx || ky ? kx / k : stick.x, y: kx || ky ? ky / k : stick.y, boost: inp.boost || keys.has('Space') }; dive.step(dt, I); Sea.get(dive.w).draw(dive, W, H, DPR, dt); edges(); coach(dt, I); }
+  else if (!full()) City.draw(cx, W, H, ov.q, dt);
   if ((hudT += dt) > .25) { hudT = 0; if (dive) hud(); else { const d = tickCity(); if (d.length) { snd('wow'); UI.toast(`Fertig: ${BUILD[d[0].t].n} Stufe ${d[0].l}`); UI.changed(); } const l = $('#left'); if (l && City.sel?.at) l.textContent = dur((City.sel.at - now()) / 1e3); } $('#cancel').hidden = !City.mode; }
 }
-load(); daily(); size(); UI.top(); setInterval(() => { daily(); save(); Cloud.push(); if (!dive) UI.top(); }, 5000); for (const e of ['pagehide', 'visibilitychange']) addEventListener(e, () => { save(); Cloud.push(true); });
-Cloud.start(); document.fonts?.load('600 20px Fredoka'); requestAnimationFrame(frame);
+load(); daily();
+try { GFX.init(cv); } catch { document.body.innerHTML = '<p class="nogl">Dein Browser kann gerade kein 3D zeigen. Schliess andere Tabs und lade neu, oder nimm einen aktuellen Browser.</p>'; throw new Error('kein WebGL'); }
+size(); UI.top(); setInterval(() => { daily(); save(); Cloud.push(); if (!dive) UI.top(); }, 5000); for (const e of ['pagehide', 'visibilitychange']) addEventListener(e, () => { save(); Cloud.push(true); });
+if (!S.seen) UI.show('help'); Cloud.start(); document.fonts?.load('600 20px Fredoka'); requestAnimationFrame(frame);
 if ('serviceWorker' in navigator && !window.claude && location.protocol !== 'file:') navigator.serviceWorker.register('sw.js').catch(() => { });

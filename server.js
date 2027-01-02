@@ -1,7 +1,7 @@
 // Spielserver: liefert die Seite aus und reicht Spielzustände innerhalb eines Beckens weiter.
 // Er speichert nichts und kennt keine Namen oder Konten. Start: npm install && npm start
 const http = require('http'), fs = require('fs'), path = require('path'), { WebSocketServer } = require('ws');
-const ROOT = __dirname, MAXP = 10, OPEN = /^\/(index\.html|sw\.js|manifest\.webmanifest|icon\.png|(js|css|fonts)\/[\w.-]+)$/;
+const ROOT = __dirname, MAXP = 10, OPEN = /^\/(index\.html|sw\.js|manifest\.webmanifest|icon\.png|(js|css|fonts|lib)\/[\w.-]+)$/;
 const TYPE = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8', '.png': 'image/png', '.woff2': 'font/woff2', '.webmanifest': 'application/manifest+json' };
 const server = http.createServer((q, r) => {
   let p = q.url.split('?')[0]; if (p === '/') p = '/index.html'; if (!OPEN.test(p)) { r.writeHead(404); return r.end(); }
